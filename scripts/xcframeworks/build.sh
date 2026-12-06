@@ -63,15 +63,26 @@ download realm/realm-swift "v$realm" "^realm-swift-$realm\\.zip$" "$out/download
 unzip -q "$out/download/realm.zip" -d "$out/download/realm"
 echo "Realm builds available:"
 find "$out/download/realm" -maxdepth 4 -name RealmSwift.xcframework -type d | sort
+# Realm's Swift frameworks only work with the exact Xcode they were built with,
+# so switch to the newest installed Xcode that has a matching Realm build.
 realm_dir=""
-for candidate in "$xcode" "${xcode%.*}" "${xcode%%.*}"; do
-  realm_dir=$(find "$out/download/realm" -maxdepth 4 -type d -path "*/$candidate/RealmSwift.xcframework" | head -1)
-  [ -n "$realm_dir" ] && break
+for app in $(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -t_ -k2 -V -r); do
+  v=$(basename "$app" .app); v=${v#Xcode_}
+  for candidate in "$v" "${v%.*}" "${v%%.*}"; do
+    realm_dir=$(find "$out/download/realm" -maxdepth 4 -type d -path "*/$candidate/RealmSwift.xcframework" | head -1)
+    if [ -n "$realm_dir" ]; then
+      export DEVELOPER_DIR="$app/Contents/Developer"
+      xcode=$v
+      break 2
+    fi
+  done
 done
 if [ -z "$realm_dir" ]; then
-  echo "::error::No Realm XCFrameworks built with Xcode $xcode in realm-swift $realm"
+  echo "::error::No installed Xcode matches a Realm build in realm-swift $realm"
+  ls -d /Applications/Xcode_*.app
   exit 1
 fi
+echo "Using Xcode $xcode ($DEVELOPER_DIR)"
 realm_dir=$(dirname "$realm_dir")
 echo "Using Realm XCFrameworks from $realm_dir"
 cp -R "$realm_dir/Realm.xcframework" "$realm_dir/RealmSwift.xcframework" "$here/deps/"
