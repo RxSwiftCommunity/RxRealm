@@ -45,9 +45,9 @@ jobs:
       - name: Uncovered lines
         run: |
           bin=$(swift build --show-bin-path)
-          xcrun llvm-cov show "$bin/RxRealmPackageTests.xctest/Contents/MacOS/RxRealmPackageTests" \
-            -instr-profile "$bin/codecov/default.profdata" -show-regions Sources/ \
-            | grep -nE '^ *[0-9]+\| *0\||\^0' || true
+          args=("$bin/RxRealmPackageTests.xctest/Contents/MacOS/RxRealmPackageTests" -instr-profile "$bin/codecov/default.profdata")
+          xcrun llvm-cov report "${args[@]}" -show-functions Sources/ | awk '$0 ~ /Name/ || ($2 != $3 && $3 != "0") || $3 != 0' | grep -vE ' 0 +0\.00%|100\.00% +[0-9]+ +0 +100\.00%' || true
+          xcrun llvm-cov show "${args[@]}" -show-regions -show-line-counts Sources/ | grep -B4 -A1 -E '^ *[0-9]+\| +0\||\^0' || true
 
   xcodebuild:
     name: xcodebuild (${{ matrix.platform }})
