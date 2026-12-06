@@ -16,6 +16,12 @@ All notable changes to this project will be documented in this file. The format 
 
 - CI reports code coverage for `Sources/` in the job summary and fails below 90% line coverage. New tests cover every collection type, the deprecated APIs and the write sinks' error path, which raises line coverage from 91% to 95%.
 
+## Unreleased
+
+### Removed
+
+- CocoaPods support. The podspec, Gemfile and `pod lib lint` CI job are gone, and the example app now uses the local Swift package through XcodeGen. Versions already published to CocoaPods trunk keep working; new releases are Swift Package Manager only.
+
 ## [6.0.0](https://github.com/RxSwiftCommunity/RxRealm/compare/v5.1.0...v6.0.0) (2026-10-22)
 
 ### Breaking changes

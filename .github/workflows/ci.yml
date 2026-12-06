@@ -82,19 +82,11 @@ jobs:
             -skipPackagePluginValidation \
             | xcbeautify --renderer github-actions
 
-  cocoapods:
-    name: pod lib lint
-    runs-on: macos-26
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v7
-      - run: pod lib lint --allow-warnings --platforms=ios --fail-fast
-
   # Single required status check for branch protection.
   ci-passed:
     name: CI passed
     if: always()
-    needs: [lint, spm, xcodebuild, cocoapods]
+    needs: [lint, spm, xcodebuild]
     runs-on: ubuntu-latest
     steps:
       - name: Check job results
