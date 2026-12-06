@@ -1,0 +1,39 @@
+name: XCFrameworks
+
+# Builds RxRealm-XCFrameworks.zip (RxRealm, RxSwift, Realm and RealmSwift
+# XCFrameworks). Called by release.yml; also runs on PRs that touch the build.
+on:
+  pull_request:
+    paths:
+      - scripts/xcframeworks/**
+      - .github/workflows/xcframeworks.yml
+      - Package.resolved
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+
+jobs:
+  build:
+    name: Build XCFrameworks
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install xcodegen
+      - run: scripts/xcframeworks/build.sh "${{ inputs.version || '0.0.0' }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xcframeworks
+          path: |
+            build/xcframeworks/RxRealm-XCFrameworks.zip
+            build/xcframeworks/RxRealm-XCFrameworks.zip.sha256
+          if-no-files-found: error

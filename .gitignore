@@ -43,3 +43,7 @@ Package.resolved
 
 RxRealm-SPM.xcodeproj
 Examples/RxRealmDemo.xcodeproj/
+# XCFramework build
+scripts/xcframeworks/deps/
+scripts/xcframeworks/RxRealm.xcodeproj/
+build/
