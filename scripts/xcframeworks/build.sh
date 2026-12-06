@@ -110,6 +110,21 @@ Add all four XCFrameworks to your target and embed them. Use these exact
 versions of RxSwift and Realm; other versions are not binary compatible.
 README
 
+# Show what shipped, and fail if RxSwift or Realm got compiled into RxRealm
+# instead of being linked as separate frameworks.
+for xcf in "$out"/RxRealm-XCFrameworks/*.xcframework; do
+  echo "$(basename "$xcf"): $(ls "$xcf" | grep -v Info.plist | tr '\n' ' ')"
+done
+binary=$(find "$out/RxRealm-XCFrameworks/RxRealm.xcframework" -path '*ios-arm64/RxRealm.framework/RxRealm' | head -1)
+otool -L "$binary"
+for dep in RxSwift Realm RealmSwift; do
+  otool -L "$binary" | grep -q "@rpath/$dep.framework/$dep" || { echo "::error::RxRealm doesn't link $dep.framework"; exit 1; }
+done
+if nm -gU "$binary" | grep -q 'RxSwift10Observable'; then
+  echo "::error::RxRealm contains RxSwift symbols"; exit 1
+fi
+find "$out/RxRealm-XCFrameworks/RxRealm.xcframework" -name '*.swiftinterface' | sed "s|$out/||"
+
 cd "$out"
 ditto -c -k --keepParent RxRealm-XCFrameworks RxRealm-XCFrameworks.zip
 shasum -a 256 RxRealm-XCFrameworks.zip | tee RxRealm-XCFrameworks.zip.sha256
