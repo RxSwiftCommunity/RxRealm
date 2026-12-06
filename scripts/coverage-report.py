@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Summarize SwiftPM code coverage for the package's own sources and enforce a floor.
 
-Usage: scripts/coverage-report.py <codecov.json> [--min-lines PERCENT]
+Usage: scripts/coverage-report.py <codecov.json> [--min-lines PERCENT] [--min-regions PERCENT]
 
 <codecov.json> is the file printed by `swift test --show-codecov-path` after
 `swift test --enable-code-coverage`. The Markdown table is printed to stdout and,
@@ -16,6 +16,7 @@ import sys
 parser = argparse.ArgumentParser()
 parser.add_argument("codecov_json")
 parser.add_argument("--min-lines", type=float, default=0)
+parser.add_argument("--min-regions", type=float, default=0)
 args = parser.parse_args()
 
 sources = os.path.join(os.getcwd(), "Sources") + os.sep
@@ -53,3 +54,5 @@ if summary_path := os.environ.get("GITHUB_STEP_SUMMARY"):
 
 if percent("lines") < args.min_lines:
     sys.exit(f"Line coverage {percent('lines'):.1f}% is below the {args.min_lines:.0f}% floor")
+if percent("regions") < args.min_regions:
+    sys.exit(f"Region coverage {percent('regions'):.1f}% is below the {args.min_regions:.0f}% floor")

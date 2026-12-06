@@ -18,6 +18,11 @@ All notable changes to this project will be documented in this file. The format 
 
 ## Unreleased
 
+### Changed
+
+- CI now also enforces an 84% region-coverage floor, raises the line floor to 94%, and lists uncovered code in the SPM job log.
+- New tests for object property filtering and for write sinks receiving an error.
+
 ### Removed
 
 - CocoaPods support. The podspec, Gemfile and `pod lib lint` CI job are gone, and the example app now uses the local Swift package through XcodeGen. Versions already published to CocoaPods trunk keep working; new releases are Swift Package Manager only.

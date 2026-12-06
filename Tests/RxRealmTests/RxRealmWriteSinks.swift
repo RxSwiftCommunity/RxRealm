@@ -28,7 +28,8 @@ class RxRealmWriteSinks: XCTestCase {
     "testRxDeleteItemWithError": testRxDeleteItemWithError,
     "testRxDeleteItemsWithSuccess": testRxDeleteItemsWithSuccess,
     "testRxDeleteItemsWithError": testRxDeleteItemsWithError,
-    "testRxAddObjectsFromDifferentThreads": testRxAddObjectsFromDifferentThreads
+    "testRxAddObjectsFromDifferentThreads": testRxAddObjectsFromDifferentThreads,
+    "testSinkIgnoresElementsAfterError": testSinkIgnoresElementsAfterError
   ]
   func testRxAddObjectWithSuccess() throws {
     let realm = realmInMemory(#function)
@@ -251,5 +252,14 @@ class RxRealmWriteSinks: XCTestCase {
 
     let result = try items.take(until: until).toBlocking(timeout: testTimeout).toArray()
     XCTAssertEqual(result.last, [1, 2, 3, 4, 5, 6])
+  }
+
+  func testSinkIgnoresElementsAfterError() {
+    let realm = realmInMemory(#function)
+    let sink: AnyObserver<Message> = realm.rx.add()
+
+    sink.onError(WriteError.def)
+
+    XCTAssertEqual(realm.objects(Message.self).count, 0)
   }
 }
