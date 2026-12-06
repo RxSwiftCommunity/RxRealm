@@ -18,7 +18,8 @@ class RxRealmObjectTests: XCTestCase {
     "testObjectEmitsInitialChange": testObjectEmitsInitialChange,
     "testObjectDoesntEmitInitialValue": testObjectDoesntEmitInitialValue,
     "testObjectPropertyChangeNotifications": testObjectPropertyChangeNotifications,
-    "testObjectChangeNotificationsForProperties": testObjectChangeNotificationsForProperties
+    "testObjectChangeNotificationsForProperties": testObjectChangeNotificationsForProperties,
+    "testObjectChangeNotificationsIgnoreUnobservedProperties": testObjectChangeNotificationsIgnoreUnobservedProperties
   ]
   func testObjectChangeNotifications() {
     let realm = realmInMemory(#function)
@@ -175,5 +176,25 @@ class RxRealmObjectTests: XCTestCase {
     XCTAssertThrowsError(try objectNotifications.toBlocking(timeout: testTimeout).first()!) { error in
       XCTAssertEqual(error as! RxRealmError, RxRealmError.objectDeleted)
     }
+  }
+
+  func testObjectChangeNotificationsIgnoreUnobservedProperties() throws {
+    let realm = realmInMemory(#function)
+
+    let dog = Dog("rex")
+    try realm.write {
+      realm.add(dog)
+    }
+
+    let names = Observable.from(object: dog, emitInitialValue: false, properties: ["name"])
+      .map { $0.name }
+
+    DispatchQueue.main.async {
+      try! realm.write { dog.age = 3 }
+      try! realm.write { dog.name = "max" }
+    }
+
+    // The age change is filtered out, so the first emission is the name change.
+    XCTAssertEqual(try names.toBlocking(timeout: testTimeout).first(), "max")
   }
 }
