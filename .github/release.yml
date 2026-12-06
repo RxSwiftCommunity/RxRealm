@@ -1,7 +1,7 @@
 # Categories for GitHub's generated release notes.
 changelog:
   exclude:
-    authors: [dependabot]
+    authors: ["dependabot[bot]"]
   categories:
     - title: Pull requests
       labels: ["*"]
