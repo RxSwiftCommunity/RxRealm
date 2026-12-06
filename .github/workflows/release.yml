@@ -37,14 +37,33 @@ jobs:
       - name: Test
         run: swift test
 
-      - name: Extract release notes
+      - name: Write release notes
         run: |
-          awk -v v="${GITHUB_REF_NAME#v}" '
-            $0 ~ "^## \\[" v "\\]" { found=1; next }
-            found && /^## \[/ { exit }
-            found { print }
-          ' CHANGELOG.md > release-notes.md
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          {
+            awk -v v="$version" '
+              $0 ~ "^## \\[" v "\\]" { found=1; next }
+              found && /^## \[/ { exit }
+              found { print }
+            ' CHANGELOG.md
+            cat <<NOTES
 
+          ## Installation
+
+          Swift Package Manager:
+
+          \`\`\`swift
+          .package(url: "https://github.com/${GITHUB_REPOSITORY}.git", from: "${version}")
+          \`\`\`
+
+          [Documentation](https://swiftpackageindex.com/${GITHUB_REPOSITORY}/${GITHUB_REF_NAME}/documentation/rxrealm) · [CHANGELOG](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/CHANGELOG.md)
+          NOTES
+          } > release-notes.md
+          cat release-notes.md
+
+      # GitHub appends the merged PRs, new contributors and a full-changelog
+      # compare link to the CHANGELOG section above (see .github/release.yml).
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -52,4 +71,5 @@ jobs:
           gh release create "$GITHUB_REF_NAME" \
             --verify-tag \
             --title "RxRealm $GITHUB_REF_NAME" \
-            --notes-file release-notes.md
+            --notes-file release-notes.md \
+            --generate-notes

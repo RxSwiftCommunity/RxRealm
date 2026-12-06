@@ -32,7 +32,7 @@ The `CI passed` job succeeds only when every other job does. It's the one check 
    git push origin vX.Y.Z
    ```
 
-4. `.github/workflows/release.yml` checks that the tag is on `main` and has a CHANGELOG entry. It then runs the tests and creates the GitHub release with the CHANGELOG section as its notes.
+4. `.github/workflows/release.yml` checks that the tag is on `main` and has a CHANGELOG entry. It then runs the tests and creates the GitHub release. The notes are the CHANGELOG section, an install snippet and documentation links, followed by GitHub's generated list of merged pull requests (configured in `.github/release.yml`).
 5. Swift Package Manager and the [Swift Package Index](https://swiftpackageindex.com/RxSwiftCommunity/RxRealm) pick up the new tag on their own.
 6. Fast-forward `develop` to `main` so the release merge commit is on both branches:
 
