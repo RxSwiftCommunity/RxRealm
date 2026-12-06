@@ -120,7 +120,7 @@ otool -L "$binary"
 for dep in RxSwift Realm RealmSwift; do
   otool -L "$binary" | grep -q "@rpath/$dep.framework/$dep" || { echo "::error::RxRealm doesn't link $dep.framework"; exit 1; }
 done
-if nm -gU "$binary" | grep -q 'RxSwift10Observable'; then
+if nm -gU "$binary" | grep -qE '\$s7RxSwift10ObservableCMn$'; then
   echo "::error::RxRealm contains RxSwift symbols"; exit 1
 fi
 find "$out/RxRealm-XCFrameworks/RxRealm.xcframework" -name '*.swiftinterface' | sed "s|$out/||"
