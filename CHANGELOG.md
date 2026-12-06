@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org).
 
+## [6.1.0](https://github.com/RxSwiftCommunity/RxRealm/compare/v6.0.0...v6.1.0) (2026-12-06)
+
+### Added
+
+- `changeset(from:)`, `array(from:)` and `arrayWithChangeset(from:)` take a `keyPaths:` argument, like `collection(from:)`, so only changes to those properties emit ([#172](https://github.com/RxSwiftCommunity/RxRealm/issues/172)).
+
+### Fixed
+
+- `arrayWithChangeset(from:synchronousStart:)` ignored `synchronousStart: false` and always emitted synchronously.
+
+### Removed
+
+- CocoaPods support. The podspec, Gemfile and `pod lib lint` CI job are gone, and the example app now uses the local Swift package through XcodeGen. Versions already published to CocoaPods trunk keep working; new releases are Swift Package Manager only.
+
+### Changed
+
+- CI reports code coverage for `Sources/` in the job summary and fails below 90% line coverage. New tests cover every collection type, the deprecated APIs and the write sinks' error path, which raises line coverage from 91% to 95%.
+- CI now also enforces an 84% region-coverage floor, raises the line floor to 94%, and lists uncovered code in the SPM job log.
+- New tests for object property filtering and for write sinks receiving an error.
+- GitHub releases now add an installation snippet, documentation links and the list of merged pull requests to the CHANGELOG notes.
+
 ## [6.0.0](https://github.com/RxSwiftCommunity/RxRealm/compare/v5.1.0...v6.0.0) (2026-10-22)
 
 ### Breaking changes

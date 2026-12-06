@@ -3,11 +3,11 @@
 [![CI](https://github.com/RxSwiftCommunity/RxRealm/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RxSwiftCommunity/RxRealm/actions/workflows/ci.yml)
 [![Swift versions](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FRxSwiftCommunity%2FRxRealm%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/RxSwiftCommunity/RxRealm)
 [![Platforms](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FRxSwiftCommunity%2FRxRealm%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/RxSwiftCommunity/RxRealm)
-[![Version](https://img.shields.io/cocoapods/v/RxRealm.svg?style=flat)](http://cocoapods.org/pods/RxRealm)
 [![Swift Package Manager compatible](https://img.shields.io/badge/Swift%20Package%20Manager-compatible-brightgreen.svg)](https://github.com/apple/swift-package-manager)
-[![License](https://img.shields.io/cocoapods/l/RxRealm.svg?style=flat)](http://cocoapods.org/pods/RxRealm)
 
 This library is a thin wrapper around __RealmSwift__ ( [Realm Docs](https://realm.io/docs/swift/latest/) ).
+
+> **Maintenance mode:** Realm's Swift SDK is no longer actively developed, so RxRealm only gets bug fixes, performance fixes and updates for new Swift and Xcode versions. No new features are planned.
 
 **Table of contents:**
 
@@ -102,6 +102,19 @@ Observable.arrayWithChangeset(from: laps)
   }
   })
 ```
+
+### Only observing some properties
+
+`collection(from:)`, `array(from:)`, `changeset(from:)` and `arrayWithChangeset(from:)` take a `keyPaths:` argument. With it, only changes to those properties emit:
+
+```swift
+Observable.changeset(from: dogs, keyPaths: ["name", "age"])
+  .subscribe(onNext: { results, changes in
+    // not called when only other properties of a dog change
+  })
+```
+
+Realm shares one notifier per collection instance. If the same `Results` instance is also observed without key paths, every change is reported to both. Observe a separate `Results` (for example, call `realm.objects(Dog.self)` again) to keep the filter.
 
 ## Observing a single object
 
@@ -259,7 +272,7 @@ If you want to learn more about the features beyond animating changes, check the
 
 ## Example app
 
-To run the example project, clone the repo and run `./pod_install.sh` from the `Examples` directory (needs [XcodeGen](https://github.com/yonaskolb/XcodeGen) and CocoaPods). The app uses RxSwift, RxCocoa using RealmSwift, RxRealm to observe Results from Realm.
+To run the example project, clone the repo and run `xcodegen` in the `Examples` directory (needs [XcodeGen](https://github.com/yonaskolb/XcodeGen)) and open `RxRealmDemo.xcodeproj`. The app uses RxSwift, RxCocoa using RealmSwift, RxRealm to observe Results from Realm.
 
 The library's unit tests are in the [`Tests/RxRealmTests`](Tests/RxRealmTests) folder.
 
@@ -294,11 +307,7 @@ The package has two products: `RxRealm` (static) and `RxRealm-Dynamic` (dynamic)
 
 ### CocoaPods
 
-```ruby
-pod "RxRealm", "~> 6.0"
-```
-
-CocoaPods trunk becomes [read-only on December 2, 2026](https://blog.cocoapods.org/CocoaPods-Specs-Repo/). Versions already published keep working, but later RxRealm releases may only be available through Swift Package Manager.
+CocoaPods is no longer supported. Versions already published to trunk keep working, but new releases are only available through Swift Package Manager.
 
 ### Carthage
 

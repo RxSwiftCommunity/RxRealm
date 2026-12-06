@@ -16,7 +16,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -25,11 +25,6 @@ jobs:
           set -euo pipefail
           tag="${GITHUB_REF_NAME}"
           version="${tag#v}"
-          podspec_version=$(sed -nE 's/^[[:space:]]*s\.version[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' RxRealm.podspec)
-          if [ "$podspec_version" != "$version" ]; then
-            echo "::error::Tag $tag does not match RxRealm.podspec version $podspec_version"
-            exit 1
-          fi
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
             echo "::error::Tag $tag is not on main"
             exit 1
@@ -42,14 +37,33 @@ jobs:
       - name: Test
         run: swift test
 
-      - name: Extract release notes
+      - name: Write release notes
         run: |
-          awk -v v="${GITHUB_REF_NAME#v}" '
-            $0 ~ "^## \\[" v "\\]" { found=1; next }
-            found && /^## \[/ { exit }
-            found { print }
-          ' CHANGELOG.md > release-notes.md
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          {
+            awk -v v="$version" '
+              $0 ~ "^## \\[" v "\\]" { found=1; next }
+              found && /^## \[/ { exit }
+              found { print }
+            ' CHANGELOG.md
+            cat <<NOTES
 
+          ## Installation
+
+          Swift Package Manager:
+
+          \`\`\`swift
+          .package(url: "https://github.com/${GITHUB_REPOSITORY}.git", from: "${version}")
+          \`\`\`
+
+          [Documentation](https://swiftpackageindex.com/${GITHUB_REPOSITORY}/${GITHUB_REF_NAME}/documentation/rxrealm) · [CHANGELOG](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/CHANGELOG.md)
+          NOTES
+          } > release-notes.md
+          cat release-notes.md
+
+      # GitHub appends the merged PRs, new contributors and a full-changelog
+      # compare link to the CHANGELOG section above (see .github/release.yml).
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -57,4 +71,5 @@ jobs:
           gh release create "$GITHUB_REF_NAME" \
             --verify-tag \
             --title "RxRealm $GITHUB_REF_NAME" \
-            --notes-file release-notes.md
+            --notes-file release-notes.md \
+            --generate-notes

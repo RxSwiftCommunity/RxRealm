@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 10
     container: ghcr.io/realm/swiftlint:0.65.1
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - run: swiftlint lint --reporter github-actions-logging
 
   spm:
@@ -32,14 +32,23 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/cache@v5
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
         with:
           path: .build
           key: spm-${{ runner.os }}-xcode26.6-${{ hashFiles('Package.resolved') }}
           restore-keys: spm-${{ runner.os }}-xcode26.6-
       - run: swift --version
-      - run: swift test
+      - run: swift test --enable-code-coverage
+      - name: Coverage
+        run: python3 scripts/coverage-report.py "$(swift test --show-codecov-path)" --min-lines 94 --min-regions 84
+      - name: Uncovered code
+        if: always()
+        run: |
+          bin=$(swift build --show-bin-path)
+          xcrun llvm-cov show "$bin/RxRealmPackageTests.xctest/Contents/MacOS/RxRealmPackageTests" \
+            -instr-profile "$bin/codecov/default.profdata" -show-regions -show-line-counts Sources/ \
+            | grep -B3 -A1 -E '^ *[0-9]+\| +0\||\^0' || true
 
   xcodebuild:
     name: xcodebuild (${{ matrix.platform }})
@@ -56,7 +65,7 @@ jobs:
           - platform: watchOS
             action: build
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Pick simulator
         id: sim
         run: |
@@ -80,19 +89,11 @@ jobs:
             -skipPackagePluginValidation \
             | xcbeautify --renderer github-actions
 
-  cocoapods:
-    name: pod lib lint
-    runs-on: macos-26
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v6
-      - run: pod lib lint --allow-warnings --platforms=ios --fail-fast
-
   # Single required status check for branch protection.
   ci-passed:
     name: CI passed
     if: always()
-    needs: [lint, spm, xcodebuild, cocoapods]
+    needs: [lint, spm, xcodebuild]
     runs-on: ubuntu-latest
     steps:
       - name: Check job results

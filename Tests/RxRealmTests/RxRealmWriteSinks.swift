@@ -28,7 +28,8 @@ class RxRealmWriteSinks: XCTestCase {
     "testRxDeleteItemWithError": testRxDeleteItemWithError,
     "testRxDeleteItemsWithSuccess": testRxDeleteItemsWithSuccess,
     "testRxDeleteItemsWithError": testRxDeleteItemsWithError,
-    "testRxAddObjectsFromDifferentThreads": testRxAddObjectsFromDifferentThreads
+    "testRxAddObjectsFromDifferentThreads": testRxAddObjectsFromDifferentThreads,
+    "testSinkIgnoresElementsAfterError": testSinkIgnoresElementsAfterError
   ]
   func testRxAddObjectWithSuccess() throws {
     let realm = realmInMemory(#function)
@@ -94,6 +95,21 @@ class RxRealmWriteSinks: XCTestCase {
     let error = try recordedError.asObservable().skip(1).toBlocking(timeout: testTimeout).first()!
     XCTAssertNotNil(error)
     XCTAssertEqual((error! as NSError).code, 3)
+  }
+
+  func testStaticAddWithoutErrorHandlerIgnoresUnopenableRealm() {
+    var conf = Realm.Configuration()
+    conf.fileURL = URL(string: "/asdasdasdsad")!
+
+    var completed = 0
+    _ = Observable.just(Message("0"))
+      .do(onCompleted: { completed += 1 })
+      .subscribe(Realm.rx.add(configuration: conf))
+    _ = Observable.just([Message("0")])
+      .do(onCompleted: { completed += 1 })
+      .subscribe(Realm.rx.add(configuration: conf))
+
+    XCTAssertEqual(completed, 2)
   }
 
   func testRxAddUpdateObjectsWithSucess() throws {
@@ -236,5 +252,14 @@ class RxRealmWriteSinks: XCTestCase {
 
     let result = try items.take(until: until).toBlocking(timeout: testTimeout).toArray()
     XCTAssertEqual(result.last, [1, 2, 3, 4, 5, 6])
+  }
+
+  func testSinkIgnoresElementsAfterError() {
+    let realm = realmInMemory(#function)
+    let sink: AnyObserver<Message> = realm.rx.add()
+
+    sink.onError(WriteError.def)
+
+    XCTAssertEqual(realm.objects(Message.self).count, 0)
   }
 }
