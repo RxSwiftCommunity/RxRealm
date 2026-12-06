@@ -3,7 +3,7 @@
 # XCFrameworks for the versions pinned in Package.resolved, and zips all four
 # into build/xcframeworks/RxRealm-XCFrameworks.zip.
 #
-# Usage: scripts/xcframeworks/build.sh [version]   (macOS with Xcode and xcodegen)
+# Usage: scripts/xcframeworks/build.sh [version]   (macOS with Xcode, xcodegen and gh)
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -25,15 +25,27 @@ echo "RxRealm $RXREALM_VERSION, RxSwift $rxswift, RealmSwift $realm, Xcode $xcod
 rm -rf "$here/deps" "$here/RxRealm.xcodeproj" "$out"
 mkdir -p "$here/deps" "$out/download" "$out/archives" "$out/RxRealm-XCFrameworks"
 
-# RxSwift publishes one zipped XCFramework per module.
-curl -fsSL -o "$out/download/RxSwift.zip" \
-  "https://github.com/ReactiveX/RxSwift/releases/download/$rxswift/RxSwift.xcframework.zip"
+# Download the release asset of $1 at tag $2 whose name matches the regex $3.
+download() {
+  local repo=$1 tag=$2 pattern=$3 dest=$4 name
+  echo "Assets of $repo $tag:"
+  gh api "repos/$repo/releases/tags/$tag" --jq '.assets[].name' | sed 's/^/  /'
+  name=$(gh api "repos/$repo/releases/tags/$tag" --jq '.assets[].name' | grep -E "$pattern" | head -1)
+  if [ -z "$name" ]; then
+    echo "::error::No asset matching $pattern in $repo $tag"
+    exit 1
+  fi
+  echo "Downloading $name"
+  gh release download "$tag" --repo "$repo" --pattern "$name" --output "$dest"
+}
+
+# RxSwift publishes zipped XCFrameworks with its releases.
+download ReactiveX/RxSwift "$rxswift" '^RxSwift[^/]*xcframework[^/]*\.zip$' "$out/download/RxSwift.zip"
 unzip -q "$out/download/RxSwift.zip" -d "$out/download/rxswift"
 mv "$(find "$out/download/rxswift" -name RxSwift.xcframework -type d | head -1)" "$here/deps/"
 
 # Realm publishes one zip with a folder of XCFrameworks per Xcode version.
-curl -fsSL -o "$out/download/realm.zip" \
-  "https://github.com/realm/realm-swift/releases/download/v$realm/realm-swift-$realm.zip"
+download realm/realm-swift "v$realm" "^realm-swift-$realm\\.zip$" "$out/download/realm.zip"
 unzip -q "$out/download/realm.zip" -d "$out/download/realm"
 echo "Realm builds available:"
 find "$out/download/realm" -maxdepth 4 -name RealmSwift.xcframework -type d | sort

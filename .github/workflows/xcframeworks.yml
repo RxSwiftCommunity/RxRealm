@@ -30,6 +30,8 @@ jobs:
       - uses: actions/checkout@v7
       - run: brew install xcodegen
       - run: scripts/xcframeworks/build.sh "${{ inputs.version || '0.0.0' }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v4
         with:
           name: xcframeworks
