@@ -12,6 +12,9 @@ options:
 configs:
   Debug: debug
   Release: release
+packages:
+  RxRealm:
+    path: ..
 attributes:
   ORGANIZATIONNAME: RxSwiftCommunity
 schemes:
@@ -52,6 +55,9 @@ targets:
     type: application
     platform: iOS
     sources: [RxRealmDemo-iOS]
+    dependencies:
+      - package: RxRealm
+        product: RxRealm
     settings:
       INFOPLIST_FILE: RxRealmDemo-iOS/Info.plist
       PRODUCT_NAME: RxRealmDemo-iOS
