@@ -85,7 +85,12 @@ fi
 echo "Using Xcode $xcode ($DEVELOPER_DIR)"
 realm_dir=$(dirname "$realm_dir")
 echo "Using Realm XCFrameworks from $realm_dir"
-cp -R "$realm_dir/Realm.xcframework" "$realm_dir/RealmSwift.xcframework" "$here/deps/"
+# The Objective-C Realm.xcframework isn't tied to an Xcode version, so it may
+# sit outside the per-Xcode folder.
+realm_objc="$realm_dir/Realm.xcframework"
+[ -d "$realm_objc" ] || realm_objc=$(find "$out/download/realm" -maxdepth 4 -type d -name Realm.xcframework | head -1)
+echo "Using $realm_objc"
+cp -R "$realm_objc" "$realm_dir/RealmSwift.xcframework" "$here/deps/"
 
 
 # RxSwift doesn't publish XCFrameworks, so build it from its own project.
