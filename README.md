@@ -7,6 +7,8 @@
 
 This library is a thin wrapper around __RealmSwift__ ( [Realm Docs](https://realm.io/docs/swift/latest/) ).
 
+> **Maintenance mode:** Realm's Swift SDK is no longer actively developed, so RxRealm only gets bug fixes, performance fixes and updates for new Swift and Xcode versions. No new features are planned.
+
 **Table of contents:**
 
  1. [Observing object collections](https://github.com/RxSwiftCommunity/RxRealm#observing-object-collections)
