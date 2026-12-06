@@ -39,10 +39,24 @@ download() {
   gh release download "$tag" --repo "$repo" --pattern "$name" --output "$dest"
 }
 
-# RxSwift publishes zipped XCFrameworks with its releases.
-download ReactiveX/RxSwift "$rxswift" '^RxSwift[^/]*xcframework[^/]*\.zip$' "$out/download/RxSwift.zip"
-unzip -q "$out/download/RxSwift.zip" -d "$out/download/rxswift"
-mv "$(find "$out/download/rxswift" -name RxSwift.xcframework -type d | head -1)" "$here/deps/"
+destinations=(iOS "iOS Simulator" macOS tvOS "tvOS Simulator" watchOS "watchOS Simulator")
+
+# Archive scheme $2 of project $1 for every destination and combine the
+# framework $3 into $4.
+build_xcframework() {
+  local project=$1 scheme=$2 framework=$3 output=$4 args=() archive
+  for destination in "${destinations[@]}"; do
+    archive="$out/archives/$scheme-${destination// /-}.xcarchive"
+    xcodebuild archive \
+      -project "$project" -scheme "$scheme" \
+      -destination "generic/platform=$destination" \
+      -archivePath "$archive" \
+      SKIP_INSTALL=NO BUILD_LIBRARY_FOR_DISTRIBUTION=YES CODE_SIGNING_ALLOWED=NO \
+      -quiet
+    args+=(-archive "$archive" -framework "$framework")
+  done
+  xcodebuild -create-xcframework "${args[@]}" -output "$output"
+}
 
 # Realm publishes one zip with a folder of XCFrameworks per Xcode version.
 download realm/realm-swift "v$realm" "^realm-swift-$realm\\.zip$" "$out/download/realm.zip"
@@ -62,21 +76,15 @@ realm_dir=$(dirname "$realm_dir")
 echo "Using Realm XCFrameworks from $realm_dir"
 cp -R "$realm_dir/Realm.xcframework" "$realm_dir/RealmSwift.xcframework" "$here/deps/"
 
+
+# RxSwift doesn't publish XCFrameworks, so build it from its own project.
+git clone --quiet --depth 1 --branch "$rxswift" https://github.com/ReactiveX/RxSwift.git "$out/download/RxSwift"
+build_xcframework "$out/download/RxSwift/Rx.xcodeproj" RxSwift RxSwift.framework "$here/deps/RxSwift.xcframework"
+
 cd "$here"
 xcodegen generate --quiet
 
-args=()
-for destination in iOS "iOS Simulator" macOS tvOS "tvOS Simulator" watchOS "watchOS Simulator"; do
-  archive="$out/archives/${destination// /-}.xcarchive"
-  xcodebuild archive \
-    -project RxRealm.xcodeproj -scheme RxRealm \
-    -destination "generic/platform=$destination" \
-    -archivePath "$archive" \
-    -quiet
-  args+=(-archive "$archive" -framework RxRealm.framework)
-done
-
-xcodebuild -create-xcframework "${args[@]}" -output "$out/RxRealm-XCFrameworks/RxRealm.xcframework"
+build_xcframework RxRealm.xcodeproj RxRealm RxRealm.framework "$out/RxRealm-XCFrameworks/RxRealm.xcframework"
 cp -R deps/RxSwift.xcframework deps/Realm.xcframework deps/RealmSwift.xcframework "$out/RxRealm-XCFrameworks/"
 cat > "$out/RxRealm-XCFrameworks/README.md" <<README
 # RxRealm $RXREALM_VERSION XCFrameworks

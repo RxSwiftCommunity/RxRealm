@@ -1,6 +1,6 @@
 # XcodeGen spec for the RxRealm framework that ships as an XCFramework on
-# GitHub releases. It links RxSwift, Realm and RealmSwift as prebuilt
-# XCFrameworks (downloaded by build.sh into deps/) instead of compiling them in,
+# GitHub releases. It links RxSwift, Realm and RealmSwift as
+# XCFrameworks (build.sh puts them in deps/) instead of compiling them in,
 # so apps can use the bundled frameworks without duplicate symbols.
 name: RxRealm
 options:
