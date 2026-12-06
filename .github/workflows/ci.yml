@@ -42,6 +42,12 @@ jobs:
       - run: swift test --enable-code-coverage
       - name: Coverage
         run: python3 scripts/coverage-report.py "$(swift test --show-codecov-path)" --min-lines 90
+      - name: Uncovered lines
+        run: |
+          bin=$(swift build --show-bin-path)
+          xcrun llvm-cov show "$bin/RxRealmPackageTests.xctest/Contents/MacOS/RxRealmPackageTests" \
+            -instr-profile "$bin/codecov/default.profdata" -show-regions Sources/ \
+            | grep -nE '^ *[0-9]+\| *0\||\^0' || true
 
   xcodebuild:
     name: xcodebuild (${{ matrix.platform }})
