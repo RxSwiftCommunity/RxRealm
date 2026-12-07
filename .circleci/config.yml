@@ -1,0 +1,16 @@
+# CircleCI is retired for this repo: GitHub Actions (.github/workflows) runs all CI.
+# This repo can't be unfollowed in CircleCI without org admin access, and with no
+# config every push shows a red "Pipeline error". This no-op job keeps the status green.
+# Delete this file once an org admin clicks "Stop Building" in CircleCI.
+version: 2.1
+jobs:
+  noop:
+    docker:
+      - image: cimg/base:current
+    resource_class: small
+    steps:
+      - run: echo "CI runs on GitHub Actions. See .github/workflows."
+workflows:
+  noop:
+    jobs:
+      - noop
