@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## [6.1.1](https://github.com/RxSwiftCommunity/RxRealm/compare/v6.1.0...v6.1.1) (2026-12-07)
 
 ### Added
 
