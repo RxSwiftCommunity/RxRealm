@@ -305,6 +305,10 @@ let package = Package(
 
 The package has two products: `RxRealm` (static) and `RxRealm-Dynamic` (dynamic). Use the dynamic one if several targets in your app link RxRealm.
 
+### XCFrameworks
+
+Each [GitHub release](https://github.com/RxSwiftCommunity/RxRealm/releases) from 6.1.1 on has an `RxRealm-XCFrameworks.zip` with prebuilt `RxRealm`, `RxSwift`, `Realm` and `RealmSwift` XCFrameworks. Add all four to your target and embed them. They are built with one Xcode version against the exact RxSwift and Realm versions listed in the zip's README, so don't mix them with other builds of those libraries.
+
 ### CocoaPods
 
 CocoaPods is no longer supported. Versions already published to trunk keep working, but new releases are only available through Swift Package Manager.

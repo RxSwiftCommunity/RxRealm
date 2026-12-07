@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+### Added
+
+- GitHub releases include `RxRealm-XCFrameworks.zip`: prebuilt RxRealm, RxSwift, Realm and RealmSwift XCFrameworks for iOS, macOS, tvOS and watchOS (device and simulator).
+
 ## [6.1.0](https://github.com/RxSwiftCommunity/RxRealm/compare/v6.0.0...v6.1.0) (2026-12-06)
 
 ### Added
