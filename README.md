@@ -297,6 +297,28 @@ To run the example project, clone the repo and run `xcodegen` in the `Examples` 
 
 The library's unit tests are in the [`Tests/RxRealmTests`](Tests/RxRealmTests) folder.
 
+## Actor-isolated async snapshots
+
+`RealmSnapshots.collection` opens and observes a Realm on a caller-supplied actor. Project the
+live query results to `Sendable` values on that actor and consume the latest snapshots with
+`for try await`:
+
+```swift
+let names = try await RealmSnapshots.collection(on: MainActor.shared) { _, realm in
+    realm.objects(Dog.self).sorted(byKeyPath: "name")
+} snapshot: { _, dogs in
+    Array(dogs.map { $0.name })
+}
+
+for try await snapshot in names {
+    updateUI(with: snapshot)
+}
+```
+
+The stream starts with Realm's first notification and keeps only its latest pending full snapshot.
+Cancel the consuming task to remove its Realm observation. To use RxSwift's `.values` with an
+existing observable, map any live Realm elements to value snapshots before crossing actors.
+
 ## Documentation
 
 API documentation is hosted on the [Swift Package Index](https://swiftpackageindex.com/RxSwiftCommunity/RxRealm/documentation).
