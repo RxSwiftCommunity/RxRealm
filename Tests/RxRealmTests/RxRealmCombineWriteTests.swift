@@ -37,6 +37,7 @@ final class RxRealmCombineWriteTests: XCTestCase {
     let completed = expectation(description: "Publisher failed")
     var names: [String] = []
     let token = ["committed", "rejected", "skipped"].publisher
+      .handleEvents(receiveRequest: { XCTAssertEqual($0, .max(1)) })
       .writeToRealm(configuration: realm.configuration) { target, name in
         target.add(Dog(name))
         if name == "rejected" { throw WriteFailure.rejected }

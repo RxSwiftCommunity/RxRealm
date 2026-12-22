@@ -15,12 +15,17 @@ public extension Publisher where Output: Sendable {
   ) -> AnyPublisher<Result, Error> {
     Deferred {
       let queue = DispatchQueue(label: "RxRealm.Combine.writeToRealm")
-      return self.receive(on: queue)
-        .tryMap { input in
-          let realm = try Realm(configuration: configuration, queue: queue)
-          return try realm.write {
-            try transaction(realm, input)
-          }
+      return self.mapError { $0 as Error }
+        // Request a new input only after the previous transaction's publisher completes.
+        .flatMap(maxPublishers: .max(1)) { input in
+          Just(input)
+            .receive(on: queue)
+            .tryMap { input in
+              let realm = try Realm(configuration: configuration, queue: queue)
+              return try realm.write {
+                try transaction(realm, input)
+              }
+            }
         }
     }
     .eraseToAnyPublisher()
