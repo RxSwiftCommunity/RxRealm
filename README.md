@@ -19,7 +19,7 @@ This library is a thin wrapper around __RealmSwift__ ( [Realm Docs](https://real
 
 ## Observing object collections
 
-RxRealm can be used to create `Observable`s from objects of type `Results`, `List`, `LinkingObjects` or `AnyRealmCollection`. These types are typically used to load and observe object collections from the Realm Mobile Database.
+RxRealm can be used to create `Observable`s from objects of type `Results`, `List`, `LinkingObjects`, `MutableSet`, or `AnyRealmCollection`. These types are typically used to load and observe object collections from the Realm Mobile Database.
 
 ### `Observable.collection(from:synchronousStart:)`
 
@@ -115,6 +115,14 @@ Observable.changeset(from: dogs, keyPaths: ["name", "age"])
 ```
 
 Realm shares one notifier per collection instance. If the same `Results` instance is also observed without key paths, every change is reported to both. Observe a separate `Results` (for example, call `realm.objects(Dog.self)` again) to keep the filter.
+
+### Keyed and sectioned changes
+
+Use `Observable.mapChanges(from:)` with a managed `Map` to receive Realm's initial event and
+updates with inserted, deleted, and modified keys. Use `Observable.sectionedChanges(from:)`
+with `SectionedResults` or an individual `ResultsSection` to receive row index paths and
+section insertions and deletions. These APIs deliver the initial event asynchronously through
+Realm, on the same queue or run loop as subsequent changes.
 
 ## Observing a single object
 
