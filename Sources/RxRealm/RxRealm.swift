@@ -537,7 +537,8 @@ public extension Observable where Element: Object {
    - parameter object: A Realm Object to observe
    - parameter emitInitialValue: whether the resulting `Observable` should emit its first element synchronously (e.g. better for UI bindings)
    - parameter properties: changes to which properties would triger emitting a .next event
-   - parameter queue: The serial dispatch queue to receive notification on. If `nil`, notifications are delivered to the current thread.
+   - parameter queue: The serial dispatch queue for updates. The optional initial value is delivered
+                      synchronously on the subscribing thread. If `nil`, updates arrive on that thread.
    - returns: `Observable<Object>` will emit any time the observed object changes + one initial emit upon subscription
    */
 
@@ -549,14 +550,14 @@ public extension Observable where Element: Object {
         observer.onNext(object)
       }
 
-      let token = object.observe(on: queue) { change in
+      let token = object.observe(on: queue) { (change: ObjectChange<Element>) in
         switch change {
-        case let .change(_, changedProperties):
+        case let .change(observedObject, changedProperties):
           if let properties = properties, !changedProperties.contains(where: { properties.contains($0.name) }) {
             // if change property isn't an observed one, just return
             return
           }
-          observer.onNext(object)
+          observer.onNext(observedObject)
         case .deleted:
           observer.onError(RxRealmError.objectDeleted)
         case let .error(error):
