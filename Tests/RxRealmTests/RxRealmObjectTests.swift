@@ -84,6 +84,8 @@ class RxRealmObjectTests: XCTestCase {
       })
     defer { subscription.dispose() }
 
+    // Realm enqueues registration on the notification queue.
+    queue.sync {}
     try realm.write { object.name = "updated" }
     wait(for: [update], timeout: testTimeout)
   }
