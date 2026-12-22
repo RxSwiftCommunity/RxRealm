@@ -90,7 +90,7 @@ extension LinkingObjects: NotificationEmitter {
 
  It includes the insertions, modifications, and deletions indexes in the data set that the current notification is about.
  */
-public struct RealmChangeset {
+public struct RealmChangeset: Sendable {
   /// the indexes in the collection that were deleted
   public let deleted: [Int]
 
