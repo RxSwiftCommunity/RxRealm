@@ -146,6 +146,19 @@ Finally you can set changes to which properties constitute an object change you'
 Observable.from(object: ticker, properties: ["name", "id", "family"]) ...
 ```
 
+### Typed key paths, embedded objects, and projections
+
+Pass Swift key paths with the `observing:` argument when observing a collection or object:
+
+```swift
+let changes = Observable.changeset(from: dogs, observing: [\.name, \.age])
+let names = Observable.from(object: dog, observing: [\.name])
+```
+
+Use `Observable.from(embeddedObject:)` for managed embedded objects and
+`Observable.from(projection:)` for managed projections. Both support an optional immediate
+initial value, a serial queue for updates, and the `RxRealmError.objectDeleted` terminal error.
+
 ## Write transactions
 
 ### `rx.add()`
