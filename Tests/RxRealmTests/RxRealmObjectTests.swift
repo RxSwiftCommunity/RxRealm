@@ -64,6 +64,32 @@ class RxRealmObjectTests: XCTestCase {
     }
   }
 
+  func testObjectUpdatesUseObjectFromDeliveryQueue() throws {
+    let realm = realmInMemory(#function)
+    let object = UniqueObject(1024)
+    object.name = "initial"
+    try realm.write { realm.add(object) }
+
+    let queue = DispatchQueue(label: #function)
+    let update = expectation(description: "Object update on the observation queue")
+    let subscription = Observable.from(object: object, on: queue)
+      .skip(1)
+      .take(1)
+      .subscribe(onNext: { observedObject in
+        dispatchPrecondition(condition: .onQueue(queue))
+        XCTAssertEqual(observedObject.name, "updated")
+        update.fulfill()
+      }, onError: { error in
+        XCTFail("Unexpected Realm observation error: \(error)")
+      })
+    defer { subscription.dispose() }
+
+    // Realm enqueues registration on the notification queue.
+    queue.sync {}
+    try realm.write { object.name = "updated" }
+    wait(for: [update], timeout: testTimeout)
+  }
+
   func testObjectEmitsInitialChange() {
     let realm = realmInMemory(#function)
 
