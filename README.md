@@ -243,6 +243,20 @@ Observable.from(someCollectionOfPersistedObjects)
   .subscribe(Realm.rx.delete())
 ```
 
+### Combine transactions
+
+Use RealmSwift's `collectionPublisher` and `changesetPublisher` to observe values in Combine.
+To apply a stream of `Sendable` inputs, `writeToRealm` runs one transaction per event on a serial
+queue. Outputs are emitted after commit, and a thrown error rolls back its transaction and
+terminates the publisher.
+
+```swift
+let saves = ["Rex", "Spot"].publisher.writeToRealm { realm, name in
+    realm.add(Dog(name))
+    return name
+}
+```
+
 ## Automatically binding table and collection views
 
 RxRealm does not depend on UIKit/Cocoa and it doesn't provide built-in way to bind Realm collections to UI components.
