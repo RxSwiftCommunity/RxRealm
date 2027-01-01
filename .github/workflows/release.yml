@@ -84,7 +84,7 @@ jobs:
     needs: xcframeworks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: xcframeworks
       - name: Attach to the GitHub release
